@@ -1,5 +1,9 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text.Json;
+using HeThongNopBai.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace HeThongNopBai.Api.Tests;
 
@@ -17,5 +21,70 @@ public sealed class AssignmentApiTests
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(2, document.RootElement.GetArrayLength());
         Assert.Equal("Bài tập C# cơ bản", document.RootElement[0].GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task SubmitPersistsStudentAndSubmission()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/assignments/1/submissions",
+            new
+            {
+                studentCode = " SV001 ",
+                repositoryUrl = "https://github.com/example/student-assignment"
+            });
+
+        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        var submissionId = document.RootElement.GetProperty("submissionId").GetGuid();
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var submission = await dbContext.Submissions.SingleAsync();
+        var student = await dbContext.Students.SingleAsync();
+
+        Assert.Equal(submissionId, submission.Id);
+        Assert.Equal("SV001", student.StudentCode);
+        Assert.Equal("https://github.com/example/student-assignment", submission.RepositoryUrl);
+    }
+
+    [Fact]
+    public async Task SubmitRejectsNonHttpRepositoryUrls()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/assignments/1/submissions",
+            new
+            {
+                studentCode = "SV001",
+                repositoryUrl = "file:///C:/student-work"
+            });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Empty(await dbContext.Submissions.ToListAsync());
+    }
+
+    [Fact]
+    public async Task SubmitReturnsNotFoundForUnknownAssignment()
+    {
+        using var factory = new ApiFactory();
+        using var client = factory.CreateClient();
+
+        using var response = await client.PostAsJsonAsync(
+            "/assignments/999/submissions",
+            new
+            {
+                studentCode = "SV001",
+                repositoryUrl = "https://github.com/example/student-assignment"
+            });
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 }

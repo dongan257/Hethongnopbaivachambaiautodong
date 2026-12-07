@@ -13,6 +13,7 @@ await DatabaseInitializer.InitializeAsync(app.Services, app.Lifetime.Application
 
 app.MapGet("/", () => Results.Ok(new { service = "Hệ thống nộp bài", status = "Đang hoạt động" }));
 app.MapAssignmentEndpoints();
+app.MapSubmissionEndpoints();
 app.Run();
 
 public partial class Program { }

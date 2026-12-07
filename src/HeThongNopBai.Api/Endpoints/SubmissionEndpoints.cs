@@ -1,3 +1,4 @@
+using System.Text.Json;
 using HeThongNopBai.Api.Contracts;
 using HeThongNopBai.Api.Data;
 using HeThongNopBai.Api.Models;
@@ -7,6 +8,8 @@ namespace HeThongNopBai.Api.Endpoints;
 
 public static class SubmissionEndpoints
 {
+    private static readonly JsonSerializerOptions MessageJsonOptions = new(JsonSerializerDefaults.Web);
+
     public static IEndpointRouteBuilder MapSubmissionEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPost(
@@ -44,6 +47,8 @@ public static class SubmissionEndpoints
                     dbContext.Students.Add(student);
                 }
 
+                await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
+
                 var submission = new Submission
                 {
                     Id = Guid.NewGuid(),
@@ -53,12 +58,28 @@ public static class SubmissionEndpoints
                     SubmittedAtUtc = DateTime.UtcNow,
                     Status = SubmissionStatus.Submitted
                 };
+                var gradingRequest = new GradingRequestedMessage(
+                    submission.Id,
+                    assignment.Id,
+                    studentCode,
+                    repositoryUrl,
+                    submission.SubmittedAtUtc);
+                var outboxMessage = new OutboxMessage
+                {
+                    Id = Guid.NewGuid(),
+                    SubmissionId = submission.Id,
+                    Type = nameof(GradingRequestedMessage),
+                    Payload = JsonSerializer.Serialize(gradingRequest, MessageJsonOptions),
+                    CreatedAtUtc = DateTime.UtcNow
+                };
 
                 dbContext.Submissions.Add(submission);
+                dbContext.OutboxMessages.Add(outboxMessage);
                 await dbContext.SaveChangesAsync(cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
 
                 return Results.Accepted(
-                    value: new SubmissionAcceptedResponse(submission.Id, SubmissionStatus.Submitted));
+                    value: new SubmissionAcceptedResponse(submission.Id, SubmissionStatus.Submitted, "Pending"));
             });
 
         return endpoints;

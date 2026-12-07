@@ -7,6 +7,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 {
     public DbSet<Assignment> Assignments => Set<Assignment>();
 
+    public DbSet<Student> Students => Set<Student>();
+
+    public DbSet<Submission> Submissions => Set<Submission>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Assignment>(entity =>
@@ -33,6 +37,25 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                     MaxScore = 10,
                     IsActive = true
                 });
+        });
+
+        modelBuilder.Entity<Student>(entity =>
+        {
+            entity.Property(student => student.StudentCode).HasMaxLength(50).IsRequired();
+            entity.HasIndex(student => student.StudentCode).IsUnique();
+        });
+
+        modelBuilder.Entity<Submission>(entity =>
+        {
+            entity.Property(submission => submission.RepositoryUrl).HasMaxLength(2048).IsRequired();
+            entity.HasOne(submission => submission.Assignment)
+                .WithMany()
+                .HasForeignKey(submission => submission.AssignmentId)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(submission => submission.Student)
+                .WithMany()
+                .HasForeignKey(submission => submission.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

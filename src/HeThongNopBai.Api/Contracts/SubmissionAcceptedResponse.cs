@@ -1,3 +1,5 @@
+using HeThongNopBai.Api.Models;
+
 namespace HeThongNopBai.Api.Contracts;
 
-public sealed record SubmissionAcceptedResponse(Guid SubmissionId);
+public sealed record SubmissionAcceptedResponse(Guid SubmissionId, SubmissionStatus Status);

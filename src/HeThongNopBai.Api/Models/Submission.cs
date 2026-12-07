@@ -16,5 +16,5 @@ public sealed class Submission
 
     public DateTime SubmittedAtUtc { get; set; }
 
-    public SubmissionStatus? Status { get; set; }
+    public SubmissionStatus Status { get; set; }
 }

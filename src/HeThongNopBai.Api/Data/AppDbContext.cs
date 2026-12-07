@@ -50,7 +50,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
         modelBuilder.Entity<Submission>(entity =>
         {
             entity.Property(submission => submission.RepositoryUrl).HasMaxLength(2048).IsRequired();
-            entity.Property(submission => submission.Status).HasConversion<string>().HasMaxLength(30);
+            entity.Property(submission => submission.Status)
+                .HasConversion<string>()
+                .HasMaxLength(30)
+                .IsRequired();
             entity.HasOne(submission => submission.Assignment)
                 .WithMany()
                 .HasForeignKey(submission => submission.AssignmentId)

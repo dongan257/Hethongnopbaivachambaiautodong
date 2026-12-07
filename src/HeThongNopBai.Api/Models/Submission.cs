@@ -15,4 +15,6 @@ public sealed class Submission
     public required string RepositoryUrl { get; set; }
 
     public DateTime SubmittedAtUtc { get; set; }
+
+    public SubmissionStatus? Status { get; set; }
 }

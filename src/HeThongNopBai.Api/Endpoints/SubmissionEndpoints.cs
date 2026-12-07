@@ -50,13 +50,15 @@ public static class SubmissionEndpoints
                     AssignmentId = assignment.Id,
                     Student = student,
                     RepositoryUrl = repositoryUrl,
-                    SubmittedAtUtc = DateTime.UtcNow
+                    SubmittedAtUtc = DateTime.UtcNow,
+                    Status = SubmissionStatus.Submitted
                 };
 
                 dbContext.Submissions.Add(submission);
                 await dbContext.SaveChangesAsync(cancellationToken);
 
-                return Results.Accepted(value: new SubmissionAcceptedResponse(submission.Id));
+                return Results.Accepted(
+                    value: new SubmissionAcceptedResponse(submission.Id, SubmissionStatus.Submitted));
             });
 
         return endpoints;

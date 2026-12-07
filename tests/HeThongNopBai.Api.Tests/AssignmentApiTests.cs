@@ -40,6 +40,7 @@ public sealed class AssignmentApiTests
         Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var submissionId = document.RootElement.GetProperty("submissionId").GetGuid();
+        Assert.Equal("Submitted", document.RootElement.GetProperty("status").GetString());
 
         await using var scope = factory.Services.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -47,6 +48,7 @@ public sealed class AssignmentApiTests
         var student = await dbContext.Students.SingleAsync();
 
         Assert.Equal(submissionId, submission.Id);
+        Assert.Equal(SubmissionStatus.Submitted, submission.Status);
         Assert.Equal("SV001", student.StudentCode);
         Assert.Equal("https://github.com/example/student-assignment", submission.RepositoryUrl);
     }

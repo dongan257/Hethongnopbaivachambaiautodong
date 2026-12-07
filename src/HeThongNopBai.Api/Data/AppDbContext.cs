@@ -11,6 +11,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     public DbSet<Submission> Submissions => Set<Submission>();
 
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Assignment>(entity =>
@@ -57,6 +59,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                 .WithMany()
                 .HasForeignKey(submission => submission.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<OutboxMessage>(entity =>
+        {
+            entity.Property(message => message.Type).HasMaxLength(100).IsRequired();
+            entity.Property(message => message.Payload).IsRequired();
+            entity.Property(message => message.LastError).HasMaxLength(200);
+            entity.HasIndex(message => new { message.PublishedAtUtc, message.CreatedAtUtc });
+            entity.HasIndex(message => message.SubmissionId).IsUnique();
         });
     }
 }

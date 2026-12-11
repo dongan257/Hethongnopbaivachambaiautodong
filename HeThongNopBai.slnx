@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/HeThongNopBai.Api/HeThongNopBai.Api.csproj" />
+    <Project Path="src/HeThongNopBai.Contracts/HeThongNopBai.Contracts.csproj" />
+    <Project Path="src/HeThongNopBai.GradingWorker/HeThongNopBai.GradingWorker.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/HeThongNopBai.Api.Tests/HeThongNopBai.Api.Tests.csproj" />

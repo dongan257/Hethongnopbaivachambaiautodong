@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\HeThongNopBai.Api\HeThongNopBai.Api.csproj" />
+    <ProjectReference Include="..\..\src\HeThongNopBai.GradingWorker\HeThongNopBai.GradingWorker.csproj" />
   </ItemGroup>
 
 </Project>

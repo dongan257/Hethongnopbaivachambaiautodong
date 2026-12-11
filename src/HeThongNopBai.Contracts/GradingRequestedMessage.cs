@@ -1,4 +1,4 @@
-namespace HeThongNopBai.Api.Contracts;
+namespace HeThongNopBai.Contracts;
 
 public sealed record GradingRequestedMessage(
     Guid SubmissionId,
